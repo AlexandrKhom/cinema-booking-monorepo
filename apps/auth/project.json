@@ -1,0 +1,98 @@
+{
+  "name": "auth",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/auth/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+     "executor": "@nx/js:tsc",
+  "outputs": ["{options.outputPath}"],
+  "options": {
+    "outputPath": "dist/apps/auth", 
+    "main": "apps/auth/src/main.ts",
+    "tsConfig": "apps/auth/tsconfig.app.json",
+    "assets": ["apps/auth/src/assets"]
+      },
+      "configurations": {
+        "production": {
+          "optimization": true,
+          "extractLicenses": true,
+          "inspect": false,
+          "fileReplacements": [
+            {
+              "replace": "apps/auth/src/environments/environment.ts",
+              "with": "apps/auth/src/environments/environment.prod.ts"
+            }
+          ]
+        }
+      }
+    },
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          {
+            "command": "tsc -p apps/auth/tsconfig.app.json --outDir dist/apps/auth"
+          },
+          {
+            "command": "node dist/apps/auth/main.js"
+          }
+        ],
+        "parallel": false
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "auth:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/auth/**/*.ts"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/auth/jest.config.ts",
+        "passWithNoTests": true
+      },
+      "configurations": {
+        "unit": {
+          "testPathPattern": ".*\\.spec\\.ts$"
+        },
+        "e2e": {
+          "testPathPattern": ".*\\.e2e-spec\\.ts$"
+        }
+      }
+    },
+    "migrate:generate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx typeorm migration:generate -d apps/auth/src/database/data-source.ts apps/auth/src/database/migrations/Migration"
+      }
+    },
+    "migrate:run": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx typeorm migration:run -d apps/auth/src/database/data-source.ts"
+      }
+    },
+    "migrate:revert": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx typeorm migration:revert -d apps/auth/src/database/data-source.ts"
+      }
+    },
+    "seed": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx ts-node apps/auth/src/database/seed.ts"
+      }
+    }
+  },
+  "tags": []
+}

@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+.env
+.env.local
+.env.development
+.env.production
+dist/
+build/
+coverage/
+.idea/
+logs/
+*.log
+tmp/
